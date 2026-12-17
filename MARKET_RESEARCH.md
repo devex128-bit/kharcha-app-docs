@@ -1,6 +1,6 @@
 # Kharcha – Market Research
 
-Researched: 2026-12-17 · Tier T2 · S2 · Market: India (INR), Android first
+Researched: 2026-12-17 (updated session 2) · Tier T2 · S2 · Market: India (INR), Android first
 Confidence legend: **High** = primary/official source · **Medium** = reputable secondary · **Low** = competitor-authored or single secondary source.
 Fact / Assumption / Hypothesis are labelled. Nothing here is customer evidence: no user interviews have been done.
 
@@ -51,13 +51,14 @@ Wedge statement (PROPOSED): "the fastest, most accurate classification, with not
 - TAM anchor (fact): Android users in India who receive bank/UPI SMS. Number **not sourced**; do not use until a sourced figure is added.
 - SAM = Android users with SMS alerts who are privacy-sensitive AND willing to use a no-cloud tracker. **[assumption]**, unknown.
 - SOM = what ASO plus content can reach in 12 months. **[assumption]**, set after Phase 0 tests.
-- Illustrative arithmetic only (not a forecast): 10,000 monthly active users × 3% paying × ₹199 one-time = ₹59,700. Shows revenue is small without scale; Google Play's service fee is not deducted here and must be verified.
+- Revenue under the chosen model (upfront paid, D-011) = paid installs × price, less Google's service fee and GST. Illustration only, not a forecast: 1,000 paid installs × ₹199 = ₹1,99,000 before fee and tax. Price point and fee are unverified; no demand evidence exists yet.
 
 ## 6. Insights that change the build
 1. **The Play SMS permission is the existential gate.** Google permits SMS permissions by default only to default SMS/Phone/Assistant handlers. A listed temporary exception covers "SMS-based money management" (READ_SMS, RECEIVE_SMS, RECEIVE_MMS, RECEIVE_WAP_PUSH), subject to Play review and a Permissions Declaration Form. The live policy page and the July 2026 preview both list it, but Google's summary pages state default-handler status is required. Treat approval as uncertain. [S1,S2]
 2. **Do not route around the policy.** Policy forbids using other permissions or APIs to derive SMS-attributed data, so notification-listener or accessibility workarounds are not a safe fallback. [S2]
 3. **"On-device + no sign-up + SMS" is already crowded** with free indie apps and open-source options. Your differentiation must be quality and trust, not the concept.
-4. **"No networking" and "earn via ads" cannot both hold.** Ad SDKs need INTERNET and typically collect device data. Pricing is compatible; ads are not.
+4. **"No networking" and "earn via ads" cannot both hold.** Ad SDKs need INTERNET and typically collect device data. Owner chose no ads and a one-time upfront price, which fits; an upfront-paid app also needs no in-app billing. No upfront-paid competitor appeared in this limited scan (all observed were free or freemium), so willingness to pay upfront is untested.
+4b. **Play release gating changes the MVP-first plan.** Uploading any bundle with SMS permission, even to a test track, triggers the declaration review (can take weeks). A free app also cannot later become paid. See COMPLIANCE.md. [S13,S14]
 5. **iOS needs a different capture method.** iOS apps cannot read SMS; iOS competitors use a Shortcuts automation. iOS is 6–7.5% of India share, so defer. [S9,S11]
 6. **No telemetry means you cannot measure validation metrics remotely.** You need Play Console stats, user interviews and local on-device diagnostics shown to the user.
 7. **Lending cross-sell is the incumbents' monetisation and the main trust complaint**, so refusing it is a positioning choice, not just a limitation.
@@ -80,3 +81,6 @@ Wedge statement (PROPOSED): "the fastest, most accurate classification, with not
 - [S10] DPDP: https://pib.gov.in/PressReleasePage.aspx?PRID=2190655
 - [S11] Apple WWDC22 message filters https://developer.apple.com/videos/play/wwdc2022/110341/ ; iLekka https://apps.apple.com/app/id6766097186 ; Spenvo https://apps.apple.com/app/id6802859326
 - [S12] CardaMon https://play.google.com/store/apps/details?id=com.cardamon.app ; Plunk https://play.google.com/store/apps/details?id=com.plunk.app ; Arthly https://play.google.com/store/apps/details?id=com.Arthly ; PennyWise https://www.producthunt.com/p/pennywise-ai/pennywise-privacy-first-budgeting ; MoneyPulse https://www.producthunt.com/p/moneypulse-private-expense-tracker ; FinLedge https://www.producthunt.com/p/finledge-expense-tracker/finledge-expense-tracker ; MoneySplit https://www.producthunt.com/products/moneysplit/reviews ; Cashiro https://f-droid.org/ro/packages/com.ritesh.cashiro/
+- [S13] Play Console Help, Declare permissions: https://support.google.com/googleplay/android-developer/answer/9214102 and https://support.google.com/googleplay/android-developer/answer/9859456
+- [S14] Play Console Help, Set app prices: https://support.google.com/googleplay/android-developer/answer/6334373
+- [S15] Google Payments Center, India merchant verification and GST: https://support.google.com/paymentscenter/answer/7421525

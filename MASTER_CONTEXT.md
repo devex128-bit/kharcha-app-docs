@@ -1,6 +1,6 @@
 # Kharcha – Master Context
 
-Idea tier: T2 · Sophistication: S2 (moderate consumer app; platform-policy and finance-adjacent risk) · Last updated: 2026-12-17
+Idea tier: T2 · Sophistication: S2 (moderate consumer app; platform-policy and finance-adjacent risk) · Last updated: 2026-12-17 (session 2)
 
 ## Product vision
 Kharcha is a personal expense manager that turns bank and payment SMS alerts into an organised, easy-to-classify transaction list, with manual entry as a first-class alternative and a dashboard that is easy to read. [stated by owner]
@@ -14,13 +14,15 @@ Kharcha is a personal expense manager that turns bank and payment SMS alerts int
 
 ## Business objectives
 - Publish on Google Play first, App Store second. [stated]
-- Eventually earn revenue through ads or pricing. [stated; model undecided, see PLAN.md]
+- Revenue: **one-time paid app purchase, no ads** [OWNER, D-011].
+- Support all Indian banks, credit cards and online transactions; show total money per account from SMS data. [OWNER]
 - MVP at minimal cost. [stated]
 
 ## Current status (2026-12-17)
-- Pre-development. No code, no validated user evidence, no declared Play Console SMS permission yet.
-- Framework undecided: React Native vs Flutter. [stated]
-- GitHub repo: owner says one is "linked", but no URL was supplied in the session. Files were generated locally and not pushed (see sessions/2026-12-17-session-01.md).
+- Pre-development. No code, no validated user evidence, no Play SMS declaration yet.
+- Owner plan: build the MVP first, apply for the Play SMS exception later [D-008]. Play requires the declaration at the first upload of any bundle with SMS permission, so it must be prepared before any Play upload.
+- Framework undecided; depends on architecture design brainstorming (next session). [OWNER]
+- GitHub repo: https://github.com/devex128-bit/kharcha-app-docs. Claude has no credentials to push; owner must commit the files (see sessions).
 
 ## Owner-stated constraints (APPROVED)
 1. No authentication / login.
@@ -30,16 +32,17 @@ Kharcha is a personal expense manager that turns bank and payment SMS alerts int
 5. Manual transaction add and delete.
 6. First-launch / SMS-permission screen explains that all data stays local.
 
-## Interpretations I made of the constraints (CONFIRM, see Open Questions)
-- "No database call" = no remote database. An on-device database (e.g. SQLite) is assumed acceptable.
-- "No profiling" = no user accounts/demographic profile and no behavioural analytics or ad profiling. On-device auto-classification from the user's own corrections is assumed acceptable.
-- "No networking" = the app declares no INTERNET permission in the MVP. This conflicts with ads (see DECISIONS D-011).
+## Resolved interpretations (confirmed 2026-12-17)
+- "No database call" = no remote database; on-device database is allowed.
+- "No profiling" = no user accounts, no analytics; only parsing of SMS data.
+- Extracted fields only, stored encrypted; no raw SMS body.
+- No hard minimum Android version.
 
 ## Key risks (detail in MARKET_RESEARCH.md and COMPLIANCE.md)
-1. Google Play restricts SMS permissions; an expense tracker that is not the default SMS app depends on a temporary, reviewed exception.
+1. Google Play restricts SMS permissions; a non-default SMS app depends on a temporary, reviewed exception, and the declaration is triggered by the first Play upload (even test tracks) with SMS permission.
 2. Privacy-first on-device SMS trackers are already numerous; privacy alone is not a moat.
-3. "No networking" blocks ads, telemetry and remote parser updates.
+3. Paid upfront with no trial or reviews at launch; a free app cannot later become paid.
 4. iOS cannot read SMS directly.
 
 ## Open questions
-See the end of PRODUCT_REQUIREMENTS.md and sessions/2026-12-17-session-01.md.
+See PRODUCT_REQUIREMENTS.md section 7.
