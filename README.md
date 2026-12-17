@@ -1,6 +1,6 @@
 # Kharcha – Product Knowledge Base
 
-Single source of truth for Kharcha product decisions. Last updated: 2026-12-17.
+Single source of truth for Kharcha product decisions. Last updated: 2026-12-17 (session 2).
 
 | File | Purpose |
 |---|---|

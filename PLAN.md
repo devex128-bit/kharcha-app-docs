@@ -1,70 +1,67 @@
 # Kharcha – Plan: Journey, Stack, Phases, Monetization, Go-to-Market
 
-Tier T2 · S2 · Last updated: 2026-12-17. Everything here is PROPOSED unless marked [OWNER]. Timelines are estimates, not commitments.
+Tier T2 · S2 · Last updated: 2026-12-17 (session 2). Owner-approved items are marked [OWNER]; the rest is PROPOSED. Timelines are estimates.
 
 ## 1. User journey
 ```mermaid
 flowchart TD
-  A[Install from Play Store] --> B[Privacy screen: what is read, what stays on phone]
-  B --> C{Grant SMS access?}
-  C -- Yes --> D[Import past bank SMS on device]
+  A[Buy and install from Play Store] --> B[Privacy screen: what is read, what stays on phone]
+  B --> C{Allow SMS access?}
+  C -- Yes --> D[Past bank SMS parsed on device]
   C -- No --> M[Manual add / CSV import]
-  D --> E[Review queue: swipe to classify]
+  D --> E[Review queue: gesture to classify or edit]
   M --> E
-  E --> F[Dashboard: category, time, accounts]
-  F --> G[Daily habit: new SMS arrives, classify in one swipe]
+  E --> F[Dashboard: categories, time, account totals]
+  F --> G[New SMS arrives: classify in one gesture]
   G --> H[Export CSV backup]
-  H --> I{Hits a Pro feature?}
-  I -- Yes --> J[One-time or subscription purchase via Play Billing]
 ```
 
-## 2. Platform recommendation
-- **Android first** [OWNER]: 92–93% of India mobile OS share (StatCounter, Jun–Jul 2026) and the only platform where SMS capture is possible.
-- **iOS later**: iOS cannot read SMS; competitors use a Shortcuts automation (iLekka, Spenvo). iOS share is about 6–7.5%. Build only after Android proves retention.
-- **Alternative distribution (contingency)**: if Google refuses the SMS declaration, F-Droid/GitHub APK distribution exists in this category (Cashiro is on F-Droid), at a large reach cost.
+## 2. Platform [OWNER]
+Android first (92–93% of India mobile OS share, StatCounter Jun–Jul 2026). iOS deferred: iPhones do not let apps read SMS, so a different capture method would be needed.
 
-## 3. Stack options (decision D-006 is open)
+## 3. Stack (D-006 open; owner: decide after architecture brainstorming)
+Candidates: native Android (Kotlin), Flutter + Kotlin SMS module, React Native + Kotlin SMS module. All need native code for the SMS receiver. Fixed regardless: local SQLite, encryption, no network libraries, no analytics SDK, CI check that the manifest has no INTERNET permission.
 
-| Option | Fits when | Watch-outs |
-|---|---|---|
-| Native Android (Kotlin + Room/SQLite + Jetpack Compose) | Android-only for 6+ months; best control of SMS receiver, WorkManager and permissions | No code reuse for iOS |
-| Flutter + native Kotlin SMS module | You want one UI codebase and strong custom charts/animations for swipe | Plugin for SMS is native code anyway; maintain Kotlin part |
-| React Native + native Kotlin SMS module | You already know JavaScript/TypeScript | Same native bridge work; gesture/chart libraries add dependencies |
-Recommendation: decide after the Phase 0 spike by building the SMS receiver + parser + swipe list in your two candidates for one weekend each. Whatever the choice: SQLite local DB, no network libraries, no analytics SDKs, CI check that the manifest has no INTERNET permission.
+**Architecture session agenda (next):** SMS receiver and background processing; parser engine design (bank templates plus generic fallback; rules shipped inside the app); duplicate merging; balance calculation (D-018); encrypted storage and key handling; gesture UX; charts; minimum Android version; test corpus and CI; framework decision.
 
 ## 4. Phases
 
-| Phase | Scope | Success metric *(targets are assumptions)* | Kill / pivot criteria | Distribution |
-|---|---|---|---|---|
-| **P0 Validate + policy gate** (≈2–3 weeks) | 10–15 user interviews on SMS-tracker distrust; build a 150–300 message labelled corpus; draft Play declaration and privacy policy; framework spike | ≥6 of 10 interviewees would try a no-cloud SMS tracker; corpus parser ≥95% amount/direction | If fewer than 3 of 10 care about on-device privacy AND no other pain emerges, rethink the wedge. If a Play-policy review shows the exception is plainly unavailable, move to share/import-only or alternative distribution before coding more | Interviews via personal network, Reddit/X communities |
-| **P1 MVP, Android** (≈6 weeks) | FR-01 to FR-14, no ads, no purchases | Closed-test cohort: ≥60% grant SMS permission; ≥50% classify ≥10 transactions in week 1 | If Play rejects the declaration twice, ship manual/share/import variant or stop SMS promise | Closed testing, then Play listing |
-| **P2 v1 hardening + Pro** | More banks, merchant normalisation, widget, export formats, Play Billing for Pro | Week-4 retention ≥25% among installers *(target)*; paying conversion ≥2% *(target)* | If retention <10% after two parser/UX iterations, stop feature work and re-interview | ASO, creator partnerships |
-| **P3 iOS** | Manual + Shortcuts-based capture | Android Pro revenue covers Apple developer fee | If iOS share of requests stays minimal, drop | App Store |
+| Phase | Scope | Success signal *(targets are assumptions)* | Kill / pivot criteria |
+|---|---|---|---|
+| **P0 Validate + corpus** (~2–3 weeks) | 10–15 interviews (SMS distrust, willingness to pay upfront); 150–300 redacted real SMS as parser corpus; architecture session | ≥6 of 10 would try it; parser ≥95% on corpus | If few care about on-device privacy and no other pain emerges, rework the wedge |
+| **P1 MVP, Android** (~6 weeks) | FR-01 to FR-15, tested on your own devices and sideloaded APKs [OWNER: MVP first] | Testers (sideload): ≥60% allow SMS; ≥50% classify ≥10 transactions in week 1 | If parser accuracy stays below target after two iterations, narrow to fewer banks |
+| **P1.5 Play pre-release gate** | Everything in section 5 below, before the first Play upload | Declaration submitted; listing, privacy policy, payments setup complete | If the SMS declaration is refused twice: ship the `manual` variant only, or stop the SMS promise (decision then needed) |
+| **P2 Launch + iterate** | Paid release, ASO, more bank templates, widget, export formats | Paid installs and ratings; retention in interviews | If installs stay near zero after listing/price tests, revisit free + unlock (IDEAS E-04) |
+| **P3 iOS** | Choose capture method | Android revenue justifies Apple fee | Drop if little demand |
 
-## 5. Monetization (answer to "Ads or pricing?")
-| Model | Fit with your constraints | Verdict |
-|---|---|---|
-| Ads (AdMob etc.) | Needs INTERNET, collects device identifiers; clashes with D-003 and the privacy promise; Play forbids selling SMS-derived data | **Not recommended** for the main app |
-| One-time "Pro" unlock | No account needed; entitlement via Google Play; matches privacy brand | **Recommended hypothesis** |
-| Subscription | Works via Play Billing; harder to justify when no server costs exist | Test against one-time |
-| Lending / credit referrals | Incumbents' model; recreates distrust; likely new regulation | Not recommended |
-| Donations / open-source sponsorship | Compatible, low revenue | Optional |
-What to gate (not the core classification): custom categories and rules, widget, export formats, encrypted backup, themes. Price points are unvalidated; competitor reference points are ₹149/month and ₹299 one-time (low confidence). Test willingness to pay in P0 interviews. Verify before building: Play Billing's compatibility with a no-INTERNET manifest and Play's service fee.
+## 5. Play pre-release gate (what to prepare "keeping the future in mind")
+1. Permissions Declaration for the SMS exception, submitted when the first bundle with SMS permission is uploaded, **including internal or closed test tracks**; review can take several weeks. (Or use the `manual` variant for test tracks, D-016.)
+2. Prominent disclosure and consent screen (FR-02), Data Safety form, public privacy policy URL.
+3. Decide paid vs free **before the first publish**: a free app cannot later be changed to paid.
+4. Payments profile, BillDesk verification for India sales, GST handling; prices include tax. See COMPLIANCE.md.
+5. Personal developer accounts created after 13 Nov 2023 must meet extra testing requirements before production (details to confirm in Play Console help).
+6. Manifest audit: no INTERNET, only declared permissions.
 
-## 6. Go-to-market and the app requirements it creates
+## 6. Monetization [OWNER]: no ads, one-time upfront purchase
+- Mechanics: publish as a paid app, set the price in Play Console, no in-app billing needed.
+- Revenue = paid installs × price, less Google's fee and GST; fee and net amounts must be checked in Play Console before pricing.
+- Price point: undecided. Competitor reference points are low-confidence (₹149/month Pro; ₹299 one-time for one competitor); no upfront-paid competitor was seen in my limited scan.
+- Risks: no trial, no reviews at launch, free competitors. Helpers: promo codes to give early reviewers and creators the paid app free (Play feature), strong store listing, sales via temporary discounts.
+- Rejected: ads, lending referrals, bank linking.
 
-| Channel / tactic | App requirement it needs |
+## 7. Go-to-market and the app requirements it creates
+
+| Tactic | App requirement |
 |---|---|
-| Play Store ASO ("expense tracker", "SMS expense tracker", "UPI expense manager", "offline expense tracker") | Listing leads with the privacy claim; Data Safety form accurate; screenshots of swipe classification |
-| "Why SMS permission" trust content (blog, short videos) | In-app explainer (FR-02); open parser rules on GitHub so claims are checkable |
-| Reddit/X/YouTube finance communities | Shareable monthly summary image created locally and sent via the system share sheet (no network permission) |
-| Word of mouth | "Export CSV" and "share summary" flows |
-| Ratings | In-app review prompt (Play's API) after the user classifies N transactions; verify no INTERNET impact |
-| Support | Email link opened through intents; FR-14 redacted pattern sharing |
+| Play ASO ("SMS expense tracker", "UPI expense manager", "offline expense tracker") | Listing leads with privacy and the one-time price; accurate Data Safety form; swipe screenshots |
+| "Why SMS permission" content | FR-02 explainer; optionally an open parser rules repository so claims are checkable |
+| Reddit / X / YouTube finance communities | Locally generated monthly summary image shared via the system share sheet |
+| Early reviewers | Play promo codes; in-app review prompt after N classified transactions (verify no INTERNET impact) |
+| Support | Email intent; FR-14 redacted pattern sharing |
 
-## 7. Immediate next steps (next 1–2 weeks)
-1. Answer Open Questions Q1–Q8 in PRODUCT_REQUIREMENTS.md.
-2. Provide the GitHub repo URL so these files can be committed.
-3. Collect 150–300 real, anonymised bank/UPI SMS samples (yours, redacted) as the parser corpus; list the top 8 banks/wallets.
-4. Run 10 short interviews (script: "describe the last time you tried to track spending; what did you stop using and why?").
-5. Open a Play Console developer account if you don't have one, and read the Permissions Declaration Form questions before writing code.
+## 8. Next steps
+1. Answer the open questions in PRODUCT_REQUIREMENTS.md section 7.
+2. Architecture brainstorming session (agenda in section 3).
+3. Collect 150–300 redacted real SMS samples across your banks, cards and UPI apps.
+4. Run the 10–15 interviews, including the upfront-price question.
+5. Start the Play Console developer account and payments profile early, since verification takes time.
